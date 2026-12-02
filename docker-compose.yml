@@ -1,0 +1,51 @@
+# Orquestación del servicio de productos de la florería
+# Credenciales: se leen de .env (nunca escritas aquí)
+
+services:
+  # ---------------------------------------------------------------------------
+  # Base de datos PostgreSQL 15
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    # Solo recibe sus 3 variables (segregación): Django no le pasa sus secretos
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # los datos sobreviven al borrar el contenedor
+    networks:
+      - backend
+    # SIN "ports": la BD no se expone al host, solo la ve "web" por la red interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Servicio Django + DRF (gunicorn)
+  # ---------------------------------------------------------------------------
+  web:
+    build: .
+    image: floreria-product-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000-8001:8000"   # rango: permite escalar a 2 réplicas en el Paso 5
+    depends_on:
+      db:
+        condition: service_healthy   # espera a que PostgreSQL esté listo
+    networks:
+      - frontend
+      - backend
+
+volumes:
+  postgres_data:
+
+networks:
+  frontend:            # red con acceso desde el host (navegador / Postman)
+  backend:
+    internal: true     # red interna: sin salida a internet ni acceso desde el host

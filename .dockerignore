@@ -1,0 +1,19 @@
+# Entorno y caché de Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+# Control de versiones y editor
+.git/
+.gitignore
+.vscode/
+# Secretos y datos locales (NUNCA dentro de la imagen)
+.env
+db.sqlite3
+staticfiles/
+# Archivos de Docker y documentación (no hacen falta en la imagen)
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md
