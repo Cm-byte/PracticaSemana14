@@ -65,6 +65,7 @@ Host (Windows)
 
 | Método | Endpoint | Descripción |
 |---|---|---|
+| GET | `/` | Página web de la florería (consume la API con fetch) |
 | GET | `/api/products/` | Listar productos (paginado, 10 por página) |
 | POST | `/api/products/` | Crear producto (autenticado) |
 | GET | `/api/products/{id}/` | Detalle |
